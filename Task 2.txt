@@ -1,0 +1,87 @@
+#Importing Required Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+
+#Read Dataset
+titanic_data = "https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
+titanic_data = pd.read_csv(titanic_data)
+
+print("Dataset Overview:")
+print(titanic_data.info())
+
+print("\nSample Records:")
+print(titanic_data.head())
+
+#Check missing values
+print("\nMissing values before cleaning:")
+print(titanic_data.isnull().sum())
+
+#Fill Missing Values
+titanic_data['Age'] = titanic_data['Age'].fillna(titanic_data['Age'].mean())
+titanic_data['Embarked'] = titanic_data['Embarked'].fillna(
+    titanic_data['Embarked'].value_counts().idxmax())
+
+#Remove column with excessive nulls
+titanic_data.drop('Cabin', axis=1, inplace=True)
+
+print("\nMissing values after cleaning:")
+print(titanic_data.isnull().sum())
+
+#Feature Creation & Transformation
+
+#Create a new feature
+titanic_data['TotalFamily'] = titanic_data['SibSp'] + titanic_data['Parch'] + 1
+
+#Encode Gender
+titanic_data['Sex'] = titanic_data['Sex'].map({'male': 0, 'female': 1})
+
+#Exploratory Data Analysis (EDA)
+
+#Survival Distribution
+plt.figure()
+titanic_data['Survived'].value_counts().plot(kind='bar', color=['firebrick', 'steelblue'])
+plt.xlabel("Survival Status")
+plt.ylabel("Passenger Count")
+plt.title("Passenger Survival Distribution")
+plt.show()
+
+#Survival Rate by Gender
+plt.figure()
+titanic_data.groupby('Sex')['Survived'].mean().plot(kind='bar',color=['darkorange', 'mediumseagreen'])
+plt.xlabel("Gender (0 = Male, 1 = Female)")
+plt.ylabel("Survival Rate")
+plt.title("Survival Rate by Gender")
+plt.show()
+
+#Survival Rate by Passenger Class
+plt.figure()
+titanic_data.groupby('Pclass')['Survived'].mean().plot(kind='bar', color=['gold', 'dodgerblue', 'gray'])
+plt.xlabel("Passenger Class")
+plt.ylabel("Survival Probability")
+plt.title("Survival Rate by Passenger Class")
+plt.show()
+
+#Age Distribution
+plt.figure()
+plt.hist(titanic_data['Age'], bins=15, color='teal', edgecolor='black')
+plt.xlabel("Age")
+plt.ylabel("Number of Passengers")
+plt.title("Age Distribution of Titanic Passengers")
+plt.show()
+
+#Fare Comparison by Survival
+plt.figure()
+titanic_data.boxplot(column='Fare', by='Survived')
+plt.xlabel("Survival (0 = No, 1 = Yes)")
+plt.ylabel("Ticket Fare")
+plt.title("Fare Comparison Based on Survival")
+plt.suptitle("")
+plt.show()
+
+#Correlation Study
+corr_values = titanic_data[['Survived', 'Pclass', 'Sex', 'Age', 'Fare', 'TotalFamily']].corr()
+
+print("\nCorrelation Matrix:")
+print(corr_values)
+
+print("\nData Cleaning and Exploratory Data Analysis Completed Successfully!")
